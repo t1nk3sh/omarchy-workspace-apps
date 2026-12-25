@@ -1,0 +1,7 @@
+{
+  "tooltip.windows": {
+    "one": "%1 — %2 window",
+    "other": "%1 — %2 windows"
+  },
+  "overflow.more": "More: %1"
+}

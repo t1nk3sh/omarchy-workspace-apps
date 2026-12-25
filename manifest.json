@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "t1nk3sh.workspace-apps",
+  "name": "Workspace Apps",
+  "version": "1.0.0",
+  "author": "t1nk3sh",
+  "license": "MIT",
+  "description": "Shows an icon for each app with a window on the current workspace",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Workspace Apps",
+    "description": "App icons for the windows on the current workspace.",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
