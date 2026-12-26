@@ -21,7 +21,8 @@ omarchy plugin enable t1nk3sh.workspace-apps --section right --before omarchy.tr
   within each section, columns run left to right and each column runs top to
   bottom. Order updates when windows move, swap or change layout.
 - Left click focuses the app; if it has several windows, repeated clicks cycle
-  through them in that same spatial order.
+  through them in that same spatial order. The pointer stays on the bar icon
+  instead of jumping to the middle of the focused window.
 - Middle click closes the app's focused window (or its first window).
 - An underline under an icon marks the app that has the focused window.
 - An accent-colored dot at the top-right of an icon marks an app with a floating

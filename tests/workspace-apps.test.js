@@ -109,6 +109,26 @@ test("addressKey normalizes Hyprland addresses the same way on both sides", () =
   assert.equal(model.addressKey(null), "")
 })
 
+test("focusWithoutWarpExpression focuses an address and restores the cursor in one call", () => {
+  const expression = model.focusWithoutWarpExpression("0xABC")
+  assert.match(expression, /hl\.get_cursor_pos\(\)/)
+  assert.match(expression, /hl\.dsp\.focus\(\{ window = "address:0xabc" \}\)/)
+  assert.match(expression, /hl\.dsp\.cursor\.move\(\{ x = p\.x, y = p\.y \}\)/)
+  // The cursor is read before focusing and put back afterwards, in the same
+  // Lua chunk passed to a single hyprctl eval.
+  assert.ok(expression.indexOf("get_cursor_pos") < expression.indexOf("dsp.focus"))
+  assert.ok(expression.indexOf("dsp.focus") < expression.indexOf("cursor.move"))
+  assert.match(model.focusWithoutWarpExpression("0x55806bf78db0"), /address:0x55806bf78db0/)
+  assert.match(model.focusWithoutWarpExpression("  ABC  "), /address:0xabc/)
+})
+
+test("focusWithoutWarpExpression rejects values that are not window addresses", () => {
+  const bad = ["", "   ", null, undefined, "0x", "0xzzzz", "address:0xabc", "0xabc\") os.execute(\"true\")"]
+  for (const value of bad) {
+    assert.equal(model.focusWithoutWarpExpression(value), "", String(value))
+  }
+})
+
 test("workspaceWindows attaches geometry and floating flags by address", () => {
   const windows = model.workspaceWindows([
     { address: "0xABC", wayland: { appId: "a" }, title: "A" },
@@ -316,6 +336,13 @@ test("the widget reads live geometry and marks floating apps apart from the acti
   assert.match(qml, /slot\.group\.active === true/)
   assert.match(qml, /slot\.group\.floating === true/)
   assert.doesNotMatch(qml, /orderGroups/)
+})
+
+test("the widget focuses through the no-warp expression with an activate fallback", () => {
+  const qml = fs.readFileSync(path.join(pluginDir, "BarWidget.qml"), "utf8")
+  assert.match(qml, /WorkspaceApps\.focusWithoutWarpExpression\(/)
+  assert.match(qml, /focusProcess\.exec\(\["hyprctl", "eval", expression\]\)/)
+  assert.match(qml, /onExited:\s*function\(exitCode\)[\s\S]{0,260}toplevel\.activate\(\)/)
 })
 
 test("Omarchy's shared tooltip and button labels render dynamic text as plain text", () => {

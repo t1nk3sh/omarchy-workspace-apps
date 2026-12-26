@@ -258,6 +258,25 @@ function groupWindows(windows) {
   return groups
 }
 
+// Lua passed to `hyprctl eval` to focus a Hyprland window at `address` without
+// leaving the pointer centered in it: Hyprland's focus dispatcher warps the
+// cursor to the window, so the cursor position is read first and restored in
+// the same Lua call, before a frame is rendered. Returns "" for anything that
+// is not a Hyprland hex window address.
+function focusWithoutWarpExpression(address) {
+  var key = addressKey(address)
+  if (!/^0x[0-9a-f]+$/.test(key)) return ""
+  return [
+    "local p = hl.get_cursor_pos()",
+    "local ok = pcall(function()",
+    '  hl.dispatch(hl.dsp.focus({ window = "address:' + key + '" }))',
+    "end)",
+    "if ok and p and p.x and p.y then",
+    "  hl.dispatch(hl.dsp.cursor.move({ x = p.x, y = p.y }))",
+    "end"
+  ].join("\n")
+}
+
 // The groups that fit, and how many were left out. A max of 0 or less is
 // unlimited.
 function visibleGroups(groups, max) {
@@ -345,6 +364,7 @@ if (typeof module !== "undefined" && module.exports) {
     parseClientGeometry: parseClientGeometry,
     workspaceWindows: workspaceWindows,
     sortWindowsSpatially: sortWindowsSpatially,
+    focusWithoutWarpExpression: focusWithoutWarpExpression,
     groupWindows: groupWindows,
     visibleGroups: visibleGroups,
     hiddenAppNames: hiddenAppNames,

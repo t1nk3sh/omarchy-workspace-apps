@@ -139,6 +139,22 @@ BarWidget {
     }
   }
 
+  // Focusing through Hyprland's Lua dispatch restores the cursor position on
+  // the bar in the same call, so clicking an app icon does not warp the
+  // pointer to the middle of the focused window. The toplevel is kept only
+  // for the fallback when `hyprctl eval` is unavailable.
+  property var focusFallback: null
+
+  Process {
+    id: focusProcess
+    onExited: function(exitCode) {
+      var toplevel = root.focusFallback
+      root.focusFallback = null
+      if (exitCode !== 0 && toplevel && typeof toplevel.activate === "function")
+        toplevel.activate()
+    }
+  }
+
   // The apps with a window on the active workspace of this bar's monitor,
   // already in spatial order.
   readonly property var rawGroups: {
@@ -224,7 +240,14 @@ BarWidget {
     if (!group) return
     var index = WorkspaceApps.pickWindowIndex(group.windows)
     if (index < 0) return
-    var toplevel = group.windows[index] ? group.windows[index].toplevel : null
+    var window = group.windows[index]
+    var toplevel = window ? window.toplevel : null
+    var expression = WorkspaceApps.focusWithoutWarpExpression(window ? window.address : "")
+    if (expression && !focusProcess.running) {
+      root.focusFallback = toplevel
+      focusProcess.exec(["hyprctl", "eval", expression])
+      return
+    }
     if (toplevel && typeof toplevel.activate === "function") toplevel.activate()
   }
 
